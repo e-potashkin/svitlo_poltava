@@ -22,3 +22,15 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python3 tests/test_poe_gpv.py
+      - run: python3 tests/test_version.py
+      - run: node tests/test_card.mjs

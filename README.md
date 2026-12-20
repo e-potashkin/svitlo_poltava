@@ -20,7 +20,8 @@ automatically; no manual resource entry.
 ## Features
 
 - Three states per half-hour slot: **on**, **off**, and **possible**.
-- Today and tomorrow, when the operator publishes both.
+- Today and tomorrow; the dialog shows both even when today has no outage
+  windows.
 - The next planned outage and the planned outage hours for today.
 - One calendar entity with the outage windows.
 - One config entry. The region is fixed; you choose the queue from the operator
@@ -32,7 +33,7 @@ automatically; no manual resource entry.
 
 The screenshots use sample schedule data.
 
-![Today's schedule with a possible window](docs/state-dialog-lit.png)
+![Outage schedule with a possible window](docs/state-dialog-lit.png)
 
 ![Power tile](docs/state-tile-off.png)
 
@@ -56,9 +57,9 @@ The card follows the real light, not only the plan.
 
 ![Light on, next outage](docs/state-dialog-next.png)
 
-#### Tomorrow published
+#### Today is empty, tomorrow is published
 
-![Tomorrow published](docs/state-dialog-tomorrow.png)
+![Today empty, tomorrow published](docs/state-dialog-tomorrow.png)
 
 #### No schedule
 
@@ -99,10 +100,11 @@ Every option is optional:
 | `presence_entity` | `binary_sensor.grid_present` if it exists, otherwise `binary_sensor.svitlo_poltava_{queue}_power_present` | the real light |
 | `off_today_entity` | `sensor.grid_off_today` if it exists, otherwise none | measured outage hours; without it the footer prints `—` |
 | `title` | `Power present` / `Наявність світла` | tile title |
-| `dialog_title` | `Today's schedule` / `Графік на сьогодні` | dialog title |
+| `dialog_title` | `Outage schedule` / `Графік відключень` | dialog title |
 
-The tile shows the real light. Tap it to open the 24-hour rail, one row per
-window, tomorrow's windows, and the plan and measured hours. The dialog is a
+The tile shows the real light. Tap it to open today's 24-hour rail, one row per
+window, tomorrow's windows, and the plan and measured hours. When today has no
+outage windows, the dialog says so and still shows tomorrow. The dialog is a
 native `<dialog>`: Escape and a backdrop click close it, and the close button
 sits on the left like the browser_mod popup.
 

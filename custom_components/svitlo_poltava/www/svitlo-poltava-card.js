@@ -1,10 +1,11 @@
-// Svitlo Poltava card — the schedule panel from the "Графік на сьогодні" popup.
+// Svitlo Poltava card — the outage schedule panel from the popup.
 //
 // WHY
 //   The upstream svitlo card draws a compact timeline. Eugene's dashboard uses
 //   the wider panel: one 24-hour rail, one row per window, the "now" line, the
-//   plan and the measured hours. This file carries that panel as a standalone
-//   card, so the component ships the design it is used with.
+//   plan and the measured hours. Today and tomorrow are always shown, even
+//   when today has no outage windows. This file carries that panel as a
+//   standalone card, so the component ships the design it is used with.
 //
 // DATA
 //   entity             the schedule sensor; default sensor.svitlo_poltava_3_1_electricity
@@ -37,13 +38,13 @@ const DEFAULTS = {
 
 const TEXT = {
   uk: {
-    title: 'Графік на сьогодні',
+    title: 'Графік відключень',
     tileTitle: 'Наявність світла',
     powerOn: 'Світло є', powerOff: 'Світла немає', noData: 'Немає даних',
     noWindows: 'вікон немає', close: 'Закрити',
     possible: 'можливе', now: 'зараз', next: 'наступне', later: 'далі',
     hours: 'год', minutes: 'хв', until: 'до',
-    empty: 'На сьогодні графіка немає', tomorrow: 'Завтра',
+    today: 'Сьогодні', empty: 'На сьогодні графіка немає', tomorrow: 'Завтра',
     notPublished: 'ще не опубліковано',
     lightOn: 'Світло є', onSchedule: 'за графіком', outage: 'Відключення',
     possibleOutage: 'Можливе відключення', noPower: 'Світла немає',
@@ -51,13 +52,13 @@ const TEXT = {
     possibleTail: ' + можливі',
   },
   en: {
-    title: "Today's schedule",
+    title: 'Outage schedule',
     tileTitle: 'Power present',
     powerOn: 'Power on', powerOff: 'No power', noData: 'No data',
     noWindows: 'no windows', close: 'Close',
     possible: 'possible', now: 'now', next: 'next', later: 'later',
     hours: 'h', minutes: 'min', until: 'until',
-    empty: 'No schedule for today', tomorrow: 'Tomorrow',
+    today: 'Today', empty: 'No schedule for today', tomorrow: 'Tomorrow',
     notPublished: 'not published yet',
     lightOn: 'Light on', onSchedule: 'on schedule', outage: 'Outage',
     possibleOutage: 'Possible outage', noPower: 'No power',
@@ -281,7 +282,7 @@ function renderSchedule(hass, config) {
     .row.lit b { color: #fff; }
     .row.lit em { background: rgba(255,255,255,.09); color: rgba(255,255,255,.66); font-weight: 600; }
     .tomorrow { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.07); }
-    .tomorrow .label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: rgba(255,255,255,.4); margin-bottom: 7px; }
+    .today .label, .tomorrow .label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: rgba(255,255,255,.4); margin-bottom: 7px; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .group { display: inline-flex; border-radius: 999px; overflow: hidden; }
     .part { font-size: 11px; padding: 3px 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -300,10 +301,6 @@ function renderSchedule(hass, config) {
       .ticks { font-size: 12px; margin-top: 9px; }
     }
   </style>`;
-
-  if (!blocks.length) {
-    return `${style}<div class="wrap"><div class="empty">${L.empty}</div></div>`;
-  }
 
   const nextStart = (runs.find((r) => r.start > nowi) || {}).start;
   const runState = (r) => (r.end <= nowi ? 'past' : r.start <= nowi ? 'now' : r.start === nextStart ? 'next' : 'future');
@@ -370,7 +367,11 @@ function renderSchedule(hass, config) {
     ? `<div class="tomorrow"><span class="label">${L.tomorrow}</span><div class="chips">${chips}</div></div>`
     : `<div class="tomorrow"><span class="label">${L.tomorrow}</span><span class="muted">${L.notPublished}</span></div>`;
 
-  return `${style}<div class="wrap"><div class="tl">${rail}<div class="nowline" style="left:${nowPct}%"></div></div><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>${status}<div class="rows">${rows}</div>${tomorrowBlock}<div class="foot"><span>${L.plan} ${plan}${possibleCount ? L.possibleTail : ''}</span><span>${L.actual} ${gtxt}</span></div></div>`;
+  const todayBlock = blocks.length
+    ? `<div class="today"><span class="label">${L.today}</span><div class="tl">${rail}<div class="nowline" style="left:${nowPct}%"></div></div><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>${status}<div class="rows">${rows}</div></div>`
+    : `<div class="today"><span class="label">${L.today}</span><div class="empty">${L.empty}</div></div>`;
+
+  return `${style}<div class="wrap">${todayBlock}${tomorrowBlock}<div class="foot"><span>${L.plan} ${plan}${possibleCount ? L.possibleTail : ''}</span><span>${L.actual} ${gtxt}</span></div></div>`;
 }
 
 class SvitloPoltavaCard extends HTMLElement {
